@@ -6,6 +6,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import ContentContainer from "../Atoms/ContentContainer";
 import Image from "next/image";
+import Electron from "../Atoms/Electron";
 import { cn } from "../../utils/cn";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -40,6 +41,14 @@ export default function PoweringPayments() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  // The fork electrons only run right after the bottom vertical run finishes,
+  // and stop as soon as that run is no longer active (scrolled away)
+  const [forkPlay, setForkPlay] = useState(false);
+  // Electrons wait until the graphic has finished fading in and is in place
+  const [revealed, setRevealed] = useState(false);
+  const handleBottomActive = useCallback((active: boolean) => {
+    if (!active) setForkPlay(false);
+  }, []);
 
   type FeatureCardProps = {
     name: string;
@@ -132,6 +141,7 @@ export default function PoweringPayments() {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeInOut" }}
         viewport={{ once: true, amount: 0.75 }}
+        onAnimationComplete={() => setRevealed(true)}
         className="flex flex-col items-center justify-center lg:flex-row"
       >
         <div className="hidden grow basis-0 flex-col items-end justify-center gap-2 self-stretch lg:flex [&>*:nth-child(2)]:self-start">
@@ -153,6 +163,23 @@ export default function PoweringPayments() {
             fill
             className="object-contain"
             sizes="(max-width: 1024px) 100vw, 550px"
+          />
+          {/* Electron running down the rails above and below the hexagon */}
+          <Electron
+            from={3}
+            to={25}
+            duration={0.2}
+            ready={revealed}
+            style={{ left: "50%", marginLeft: -1.5 }}
+          />
+          <Electron
+            from={74}
+            to={100}
+            duration={0.2}
+            ready={revealed}
+            onComplete={() => setForkPlay(true)}
+            onActiveChange={handleBottomActive}
+            style={{ left: "50%", marginLeft: -1.5 }}
           />
 
           {/* Overlay image with smooth transitions */}
@@ -193,7 +220,25 @@ export default function PoweringPayments() {
         </div>
       </motion.div>
 
-      <div className="bg-background relative z-20 m-auto mt-[-50px] h-[20px] w-full max-w-[750px] rounded border border-b-0 border-x-[#211a36] border-t-[#211a36] lg:mt-0" />
+      <div className="bg-background relative z-20 m-auto mt-[-50px] h-[20px] w-full max-w-[750px] rounded border border-b-0 border-x-[#211a36] border-t-[#211a36] lg:mt-0">
+        {/* The rail forks here: one electron goes each way along the bar */}
+        <Electron
+          play={forkPlay}
+          axis="x"
+          from={50}
+          to={0}
+          duration={0.4}
+          style={{ top: -2.5, marginLeft: -1.5 }}
+        />
+        <Electron
+          play={forkPlay}
+          axis="x"
+          from={50}
+          to={100}
+          duration={0.4}
+          style={{ top: -2.5, marginLeft: -1.5 }}
+        />
+      </div>
 
       <div className="bg-background relative z-20 flex w-full items-center justify-between gap-4 px-2 lg:hidden">
         {eCashFeatures.map((feature, index) => (

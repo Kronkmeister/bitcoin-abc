@@ -72,7 +72,7 @@ export default function WhatWeDo() {
         <div className="flex w-full max-w-[270px] flex-col items-start gap-6 lg:w-1/2 lg:max-w-[380px]">
           <PlusHeader text="What we do" />
 
-          <h2>
+          <h2 id="what-we-do-title">
             Building a public payments network{" "}
             <span className="gradient-text">at mass scale</span>
           </h2>

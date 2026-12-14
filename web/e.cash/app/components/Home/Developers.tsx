@@ -9,6 +9,7 @@ import CodeSnippet from "../Atoms/CodeSnippet";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import Electron from "../Atoms/Electron";
 
 export const ScrollElement = () => {
   return (
@@ -81,11 +82,17 @@ export default function Developers() {
         id="developers"
       >
         <ContentContainer className="relative max-w-[1400px]">
-          <div className="absolute top-[-5%] left-[-15px] hidden h-[110%] w-[30px] flex-col items-center border-l border-white/10 lg:flex">
+          <div
+            id="dev-rail-left"
+            className="absolute top-[-5%] left-[-15px] hidden h-[110%] w-[30px] flex-col items-center border-l border-white/10 lg:flex">
             <Lines />
+            <Electron style={{ left: -1 }} duration={0.55} />
           </div>
-          <div className="absolute top-[-5%] right-[-15px] hidden h-[110%] w-[30px] flex-col items-center border-r border-white/10 lg:flex">
+          <div
+            id="dev-rail-right"
+            className="absolute top-[-5%] right-[-15px] hidden h-[110%] w-[30px] flex-col items-center border-r border-white/10 lg:flex">
             <Lines />
+            <Electron style={{ right: -1 }} duration={0.55} />
           </div>
           <div className="flex w-full flex-col items-center overflow-hidden lg:flex-row">
             <motion.div

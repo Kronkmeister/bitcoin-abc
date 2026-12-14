@@ -54,7 +54,10 @@ export default function CardCarousel() {
   };
   return (
     <ContentContainer className="max-w-[1400px]">
-      <div className="flex w-full flex-col rounded-2xl bg-[#070712] p-8 lg:p-14">
+      <div
+        id="shape-box"
+        className="flex w-full flex-col rounded-2xl bg-[#070712] p-8 lg:p-14"
+      >
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}

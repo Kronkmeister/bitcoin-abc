@@ -16,6 +16,10 @@ import FeaturedArticles from "./components/Home/FeaturedArticles";
 import GettingStarted from "./components/Home/GettingStarted";
 import FAQ from "./components/Home/FAQ";
 import TeamList from "./components/Home/TeamList";
+import HeroRails from "./components/Home/HeroRails";
+import MergeFork from "./components/Home/MergeFork";
+import HorizontalDivider from "./components/Atoms/HorizontalDivider";
+import SectionDivider from "./components/Atoms/SectionDivider";
 import { faqs } from "./data/faqs";
 
 export default function Home() {
@@ -34,21 +38,39 @@ export default function Home() {
 
   return (
     <main>
-      <Hero />
-      <TrustedBy />
-      <WhatWeDo />
+      <div className="relative">
+        <Hero />
+        <TrustedBy />
+        <WhatWeDo />
+        <HeroRails />
+      </div>
+      <SectionDivider
+        offset={11}
+        length={80}
+        // Centre of the gap between the two "What we do" cards: the cards fill
+        // the right half of the 1200px container (px-4 padding)
+        left="calc(16px + (100% - 32px) * 0.75)"
+      />
       <DigitalPaymentLandscape />
       <PoweringPayments />
       <BentoGrid />
+      <SectionDivider offset={-80} length={100} />
       <AvalancheEnhanced />
       <div className="bg-[linear-gradient(-135deg,_#1F1428,_#090916,_#0F1528,_#090916)] pb-30">
-        <Developers />
-        <CardCarousel />
+        <div className="relative">
+          <Developers />
+          <CardCarousel />
+          <MergeFork />
+        </div>
+        <SectionDivider offset={60} length={70} />
         <Quotes />
         <TeamList />
       </div>
+      <HorizontalDivider offset={-60} margin="-8%" />
       <GettingStarted />
+      <SectionDivider offset={40} length={44} margin="-70%" />
       <FeaturedArticles />
+      <SectionDivider offset={-40} length={44} />
       <FAQ />
       <script
         type="application/ld+json"

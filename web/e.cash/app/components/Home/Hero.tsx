@@ -130,6 +130,7 @@ export default function Hero() {
           </div>
 
           <motion.div
+            id="hero-box"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
