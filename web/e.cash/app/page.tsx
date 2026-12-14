@@ -52,6 +52,7 @@ export default function Home() {
       </div>
       <SectionDivider />
       <GettingStarted />
+      <SectionDivider />
       <FeaturedArticles />
       <SectionDivider />
       <FAQ />

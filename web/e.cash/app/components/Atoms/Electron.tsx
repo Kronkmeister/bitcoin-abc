@@ -3,7 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 "use client";
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 
 type ElectronProps = {
@@ -19,6 +19,8 @@ type ElectronProps = {
   // When set, replaces the scroll trigger. Changing the key restarts the run.
   play?: boolean;
   onComplete?: () => void;
+  // Reports whether the run is currently active (in view / playing)
+  onActiveChange?: (active: boolean) => void;
 };
 
 const subtle = "0 0 6px 1px rgba(59,130,246,0.6)";
@@ -39,6 +41,7 @@ export default function Electron({
   duration = 0.55,
   play,
   onComplete,
+  onActiveChange,
 }: ElectronProps) {
   const markerRef = useRef<HTMLDivElement>(null);
   // The marker sits at the start of the line, so the run begins once the
@@ -47,6 +50,9 @@ export default function Electron({
   const scrolledIn = useInView(markerRef, { margin: "0px 0px -40% 0px" });
   const inView = play ?? scrolledIn;
   const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    onActiveChange?.(inView);
+  }, [inView, onActiveChange]);
   const prop = axis === "y" ? "top" : "left";
 
   return (

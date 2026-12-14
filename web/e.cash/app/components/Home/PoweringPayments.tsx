@@ -41,8 +41,12 @@ export default function PoweringPayments() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
-  // Counts finished vertical runs; the fork electrons start right after each
-  const [forkRun, setForkRun] = useState(0);
+  // The fork electrons only run right after the bottom vertical run finishes,
+  // and stop as soon as that run is no longer active (scrolled away)
+  const [forkPlay, setForkPlay] = useState(false);
+  const handleBottomActive = useCallback((active: boolean) => {
+    if (!active) setForkPlay(false);
+  }, []);
 
   type FeatureCardProps = {
     name: string;
@@ -169,7 +173,8 @@ export default function PoweringPayments() {
             from={74}
             to={100}
             duration={0.4}
-            onComplete={() => setForkRun((n) => n + 1)}
+            onComplete={() => setForkPlay(true)}
+            onActiveChange={handleBottomActive}
             style={{ left: "50%", marginLeft: -1.5 }}
           />
 
@@ -214,8 +219,7 @@ export default function PoweringPayments() {
       <div className="bg-background relative z-20 m-auto mt-[-50px] h-[20px] w-full max-w-[750px] rounded border border-b-0 border-x-[#211a36] border-t-[#211a36] lg:mt-0">
         {/* The rail forks here: one electron goes each way along the bar */}
         <Electron
-          key={`fork-0-${forkRun}`}
-          play={forkRun > 0}
+          play={forkPlay}
           axis="x"
           from={50}
           to={0}
@@ -223,8 +227,7 @@ export default function PoweringPayments() {
           style={{ top: -2.5, marginLeft: -1.5 }}
         />
         <Electron
-          key={`fork-100-${forkRun}`}
-          play={forkRun > 0}
+          play={forkPlay}
           axis="x"
           from={50}
           to={100}
