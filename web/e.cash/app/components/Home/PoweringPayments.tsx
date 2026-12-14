@@ -6,6 +6,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import ContentContainer from "../Atoms/ContentContainer";
 import Image from "next/image";
+import Electron from "../Atoms/Electron";
 import { cn } from "../../utils/cn";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -155,6 +156,22 @@ export default function PoweringPayments() {
             sizes="(max-width: 1024px) 100vw, 550px"
           />
 
+          {/* Electron running down the rails above and below the hexagon */}
+          <Electron
+            from={3}
+            to={25}
+            delay={0.3}
+            duration={0.5}
+            style={{ left: "50%", marginLeft: -1.5 }}
+          />
+          <Electron
+            from={74}
+            to={100}
+            delay={1.0}
+            duration={0.6}
+            style={{ left: "50%", marginLeft: -1.5 }}
+          />
+
           {/* Overlay image with smooth transitions */}
 
           {hoveredIndex !== null && (
@@ -193,7 +210,25 @@ export default function PoweringPayments() {
         </div>
       </motion.div>
 
-      <div className="bg-background relative z-20 m-auto mt-[-50px] h-[20px] w-full max-w-[750px] rounded border border-b-0 border-x-[#211a36] border-t-[#211a36] lg:mt-0" />
+      <div className="bg-background relative z-20 m-auto mt-[-50px] h-[20px] w-full max-w-[750px] rounded border border-b-0 border-x-[#211a36] border-t-[#211a36] lg:mt-0">
+        {/* The rail forks here: one electron goes each way along the bar */}
+        <Electron
+          axis="x"
+          from={50}
+          to={0}
+          delay={1.6}
+          duration={0.5}
+          style={{ top: -2.5, marginLeft: -1.5 }}
+        />
+        <Electron
+          axis="x"
+          from={50}
+          to={100}
+          delay={1.6}
+          duration={0.5}
+          style={{ top: -2.5, marginLeft: -1.5 }}
+        />
+      </div>
 
       <div className="bg-background relative z-20 flex w-full items-center justify-between gap-4 px-2 lg:hidden">
         {eCashFeatures.map((feature, index) => (
