@@ -16,10 +16,13 @@ type ElectronProps = {
   style?: CSSProperties;
   delay?: number;
   duration?: number;
+  // When set, replaces the scroll trigger. Changing the key restarts the run.
+  play?: boolean;
+  onComplete?: () => void;
 };
 
 const subtle = "0 0 6px 1px rgba(59,130,246,0.6)";
-const flash = "0 0 14px 5px rgba(220,240,255,0.95)";
+const flash = "0 0 14px 5px rgba(110,175,255,0.95)";
 
 /**
  * A tiny electron that runs along a line inside its (relatively positioned)
@@ -33,13 +36,16 @@ export default function Electron({
   to = 100,
   style,
   delay = 0,
-  duration = 0.35,
+  duration = 0.55,
+  play,
+  onComplete,
 }: ElectronProps) {
   const markerRef = useRef<HTMLDivElement>(null);
   // The marker sits at the start of the line, so the run begins once the
   // line's start is comfortably on screen rather than when its parent first
   // peeks in.
-  const inView = useInView(markerRef, { margin: "0px 0px -40% 0px" });
+  const scrolledIn = useInView(markerRef, { margin: "0px 0px -40% 0px" });
+  const inView = play ?? scrolledIn;
   const reduceMotion = useReducedMotion();
   const prop = axis === "y" ? "top" : "left";
 
@@ -65,13 +71,14 @@ export default function Electron({
             backgroundColor: [
               "#3b82f6",
               "#3b82f6",
-              "#eaf6ff",
+              "#8cc4ff",
               "#3b82f6",
               "#3b82f6",
             ],
             boxShadow: [subtle, subtle, flash, subtle, subtle],
             scale: [1, 1, 1.8, 1, 1],
           }}
+          onAnimationComplete={onComplete}
           transition={{
             duration,
             delay,
