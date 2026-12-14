@@ -37,7 +37,12 @@ const eCashFeatures = [
   },
 ];
 
+// eCash icon outline (public/logos/ecash-icon-white.svg, 226x253 viewBox)
+const LOGO_FILL =
+  "M58.13,86.51c15.69-9.09,31.51-18.18,47.2-27.26a14.92,14.92,0,0,1,15.24,0l23.3,13.33a2.06,2.06,0,0,1,0,3.52l-57,32.83A4.68,4.68,0,0,0,84.51,113v27.55a4.45,4.45,0,0,0,2.35,4l23.89,13.78a4.23,4.23,0,0,0,4.54,0l98.5-56.73c16.71-9.67,16.71-37.52,0-47.19l-88.53-51a23.7,23.7,0,0,0-24.48,0l-88.52,51A24.19,24.19,0,0,0,0,75.66c0,34.15.14,68.16,0,102.16a24.19,24.19,0,0,0,12.31,21.25l88.52,51.15a24.35,24.35,0,0,0,24.48,0l88.53-51.15A23.88,23.88,0,0,0,226,177.82V133.41l-105.38,61a14.92,14.92,0,0,1-15.24,0l-47-27.26a14.89,14.89,0,0,1-7.62-13.19V99.55a15,15,0,0,1,7.47-13Z";
+
 export default function PoweringPayments() {
+  const [lit, setLit] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -46,8 +51,23 @@ export default function PoweringPayments() {
   const [forkPlay, setForkPlay] = useState(false);
   // Electrons wait until the graphic has finished fading in and is in place
   const [revealed, setRevealed] = useState(false);
+  const topScrollY = useRef(0);
+  const bottomActive = useRef(false);
+  // The logo switches off when scrolling back up past the top rail, not when
+  // scrolling down past it (the bottom rail handles that case)
+  const handleTopActive = useCallback((active: boolean) => {
+    if (active) topScrollY.current = window.scrollY;
+    else if (window.scrollY < topScrollY.current) setLit(false);
+  }, []);
+  // A fast scroll can finish the top run after the electron has moved on
+  const handleTopComplete = useCallback(() => {
+    if (!bottomActive.current) setLit(true);
+  }, []);
   const handleBottomActive = useCallback((active: boolean) => {
+    bottomActive.current = active;
     if (!active) setForkPlay(false);
+    // The electron has moved on below the logo, so the logo goes dark
+    else setLit(false);
   }, []);
 
   type FeatureCardProps = {
@@ -164,12 +184,49 @@ export default function PoweringPayments() {
             className="object-contain"
             sizes="(max-width: 1024px) 100vw, 550px"
           />
+          {/* Neon-style flicker of the logo fill, then a faint steady glow */}
+          <motion.svg
+            aria-hidden
+            viewBox="0 0 1233 1617"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: lit ? [0, 1, 0, 1, 0.45] : 0 }}
+            transition={{
+              duration: 0.7,
+              times: [0, 0.15, 0.35, 0.55, 1],
+              ease: "linear",
+            }}
+          >
+            <defs>
+              <filter
+                id="logo-glow"
+                x="-20%"
+                y="-20%"
+                width="140%"
+                height="140%"
+              >
+                <feGaussianBlur stdDeviation="14" />
+              </filter>
+            </defs>
+            <g transform="translate(268 415) scale(3.08)" fill="#bfdcff">
+              <path d={LOGO_FILL} fillRule="evenodd" fillOpacity="0.12" />
+              <path
+                d={LOGO_FILL}
+                fillRule="evenodd"
+                fillOpacity="0.35"
+                filter="url(#logo-glow)"
+              />
+            </g>
+          </motion.svg>
+
           {/* Electron running down the rails above and below the hexagon */}
           <Electron
             from={3}
             to={25}
             duration={0.2}
             ready={revealed}
+            onComplete={handleTopComplete}
+            onActiveChange={handleTopActive}
             style={{ left: "50%", marginLeft: -1.5 }}
           />
           <Electron
