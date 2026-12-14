@@ -160,15 +160,13 @@ export default function PoweringPayments() {
           <Electron
             from={3}
             to={25}
-            delay={0.3}
-            duration={0.5}
+            duration={0.3}
             style={{ left: "50%", marginLeft: -1.5 }}
           />
           <Electron
             from={74}
             to={100}
-            delay={1.0}
-            duration={0.6}
+            duration={0.3}
             style={{ left: "50%", marginLeft: -1.5 }}
           />
 
@@ -216,16 +214,16 @@ export default function PoweringPayments() {
           axis="x"
           from={50}
           to={0}
-          delay={1.6}
-          duration={0.5}
+          delay={0.25}
+          duration={0.3}
           style={{ top: -2.5, marginLeft: -1.5 }}
         />
         <Electron
           axis="x"
           from={50}
           to={100}
-          delay={1.6}
-          duration={0.5}
+          delay={0.25}
+          duration={0.3}
           style={{ top: -2.5, marginLeft: -1.5 }}
         />
       </div>

@@ -22,38 +22,46 @@ const subtle = "0 0 6px 1px rgba(59,130,246,0.6)";
 const flash = "0 0 14px 5px rgba(220,240,255,0.95)";
 
 /**
- * A tiny electron that runs once along a line inside its (relatively
- * positioned) parent when the parent scrolls into view. It glows subtle blue,
- * flashes bright blue-white mid-run, then settles back to subtle blue.
+ * A tiny electron that runs along a line inside its (relatively positioned)
+ * parent. It plays each time the start of the line scrolls into the viewport
+ * and resets when it scrolls out. It glows subtle blue, flashes bright
+ * blue-white mid-run, then fades out. Speed eases in and out.
  */
 export default function Electron({
   axis = "y",
   from = 0,
   to = 100,
   style,
-  delay = 0.4,
-  duration = 0.9,
+  delay = 0,
+  duration = 0.35,
 }: ElectronProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  // Fires once the parent is well within the viewport
-  const inView = useInView(ref, { once: true, margin: "0px 0px -35% 0px" });
+  const markerRef = useRef<HTMLDivElement>(null);
+  // The marker sits at the start of the line, so the run begins once the
+  // line's start is comfortably on screen rather than when its parent first
+  // peeks in.
+  const inView = useInView(markerRef, { margin: "0px 0px -40% 0px" });
   const reduceMotion = useReducedMotion();
   const prop = axis === "y" ? "top" : "left";
 
   return (
-    <div
-      ref={ref}
-      aria-hidden
-      className="pointer-events-none absolute inset-0"
-    >
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div
+        ref={markerRef}
+        className="absolute h-px w-px"
+        style={{ ...style, [prop]: `${from}%` }}
+      />
       {inView && !reduceMotion && (
         <motion.div
           className="absolute h-[3px] w-[3px] rounded-full"
           style={style}
-          initial={{ [prop]: `${from}%`, opacity: 0, backgroundColor: "#3b82f6" }}
+          initial={{
+            [prop]: `${from}%`,
+            opacity: 0,
+            backgroundColor: "#3b82f6",
+          }}
           animate={{
             [prop]: `${to}%`,
-            opacity: [0, 1, 1, 1, 0.5],
+            opacity: [0, 1, 1, 1, 0],
             backgroundColor: [
               "#3b82f6",
               "#3b82f6",
@@ -67,9 +75,9 @@ export default function Electron({
           transition={{
             duration,
             delay,
-            ease: "easeIn",
-            times: [0, 0.1, 0.5, 0.8, 1],
-            [prop]: { duration, delay, ease: "easeIn" },
+            ease: "linear",
+            times: [0, 0.15, 0.5, 0.85, 1],
+            [prop]: { duration, delay, ease: "easeInOut" },
           }}
         />
       )}
