@@ -16,6 +16,7 @@ import FeaturedArticles from "./components/Home/FeaturedArticles";
 import GettingStarted from "./components/Home/GettingStarted";
 import FAQ from "./components/Home/FAQ";
 import TeamList from "./components/Home/TeamList";
+import SectionDivider from "./components/Atoms/SectionDivider";
 import { faqs } from "./data/faqs";
 
 export default function Home() {
@@ -37,9 +38,11 @@ export default function Home() {
       <Hero />
       <TrustedBy />
       <WhatWeDo />
+      <SectionDivider />
       <DigitalPaymentLandscape />
       <PoweringPayments />
       <BentoGrid />
+      <SectionDivider />
       <AvalancheEnhanced />
       <div className="bg-[linear-gradient(-135deg,_#1F1428,_#090916,_#0F1528,_#090916)] pb-30">
         <Developers />
@@ -47,8 +50,11 @@ export default function Home() {
         <Quotes />
         <TeamList />
       </div>
+      <SectionDivider />
       <GettingStarted />
+      <SectionDivider />
       <FeaturedArticles />
+      <SectionDivider />
       <FAQ />
       <script
         type="application/ld+json"

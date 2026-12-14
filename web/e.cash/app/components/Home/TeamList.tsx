@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 "use client";
+import Electron from "../Atoms/Electron";
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import ContentContainer from "../Atoms/ContentContainer";
@@ -31,7 +32,12 @@ const TeamList: React.FC = () => {
 
   return (
     <section>
-      <ContentContainer className="border-t-accentMedium/10 mt-20 max-w-[1400px] border-t pt-15">
+      <ContentContainer className="border-t-accentMedium/10 relative mt-20 max-w-[1400px] border-t pt-15">
+        <Electron
+          axis="x"
+          duration={1.4}
+          style={{ top: -2.5, marginLeft: -1.5 }}
+        />
         <div className="flex w-full flex-col p-8 lg:p-14">
           <div className="flex w-full flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex max-w-[270px] flex-col items-start gap-6 lg:w-1/2 lg:max-w-[380px]">
