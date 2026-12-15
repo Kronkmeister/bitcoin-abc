@@ -5,6 +5,7 @@
 "use client";
 import { useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useSequencedRun } from "./useSequencedRun";
 import {
   BLUE,
   FLASH_KEYFRAMES,
@@ -50,7 +51,10 @@ export default function ElectronPath({
   const [triggerX, triggerY] = trigger ?? points[0];
   const end = points[points.length - 1];
   const merging = mode !== "full";
-  const active = scrolledIn && ready && !reduceMotion;
+  const active = useSequencedRun(
+    scrolledIn && ready && !reduceMotion,
+    delay + duration,
+  );
   const run = merging
     ? {
         opacity: [0, 1, 1, 0],

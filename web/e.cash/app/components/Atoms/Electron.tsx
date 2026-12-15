@@ -5,6 +5,7 @@
 "use client";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useSequencedRun } from "./useSequencedRun";
 import { BLUE, FLASH_KEYFRAMES, scrollMargin } from "./electronUtils";
 
 type ElectronProps = {
@@ -23,7 +24,7 @@ type ElectronProps = {
   // Bottom viewport margin of the scroll trigger; more negative = later
   margin?: string;
   onComplete?: () => void;
-  // Reports whether the run is currently active (in view / playing)
+  // Reports whether the run is currently active (started, not yet reset)
   onActiveChange?: (active: boolean) => void;
 };
 
@@ -50,8 +51,9 @@ export default function Electron({
   // line's start is comfortably on screen rather than when its parent first
   // peeks in.
   const scrolledIn = useInView(markerRef, { margin: scrollMargin(margin) });
-  const inView = play ?? (scrolledIn && ready);
   const reduceMotion = useReducedMotion();
+  const wanted = (play ?? (scrolledIn && ready)) && !reduceMotion;
+  const inView = useSequencedRun(wanted, duration);
   useEffect(() => {
     onActiveChange?.(inView);
   }, [inView, onActiveChange]);
@@ -64,7 +66,7 @@ export default function Electron({
         className="absolute h-px w-px"
         style={{ ...style, [prop]: `${from}%` }}
       />
-      {inView && !reduceMotion && (
+      {inView && (
         <motion.div
           className="absolute h-[3px] w-[3px] rounded-full"
           style={style}
