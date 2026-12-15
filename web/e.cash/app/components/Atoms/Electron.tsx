@@ -53,7 +53,7 @@ export default function Electron({
   const scrolledIn = useInView(markerRef, { margin: scrollMargin(margin) });
   const reduceMotion = useReducedMotion();
   const wanted = (play ?? (scrolledIn && ready)) && !reduceMotion;
-  const inView = useSequencedRun(wanted, duration);
+  const inView = useSequencedRun(wanted, duration, markerRef);
   useEffect(() => {
     onActiveChange?.(inView);
   }, [inView, onActiveChange]);

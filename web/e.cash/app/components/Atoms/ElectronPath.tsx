@@ -54,6 +54,7 @@ export default function ElectronPath({
   const active = useSequencedRun(
     scrolledIn && ready && !reduceMotion,
     delay + duration,
+    markerRef,
   );
   const run = merging
     ? {
