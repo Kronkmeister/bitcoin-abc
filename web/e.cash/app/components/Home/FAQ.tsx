@@ -11,6 +11,7 @@ import GridPattern from "../Atoms/GridPattern";
 import { cn } from "../../utils/cn";
 import { faqs } from "../../data/faqs";
 import { motion } from "framer-motion";
+import Electron from "../Atoms/Electron";
 
 // Helper function to convert URLs in text to clickable links
 const renderTextWithLinks = (text: string) => {
@@ -63,6 +64,13 @@ export default function FAQ() {
 
   return (
     <ContentContainer className="z-30 max-w-[1300px] pb-20">
+      {/* Rail down the gap between the columns, fading out above the footer */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-[-30px] bottom-[60px] left-1/2 hidden w-px bg-[linear-gradient(to_bottom,transparent,rgb(255_255_255/0.15)_30px,rgb(255_255_255/0.15)_calc(100%-80px),transparent)] lg:block"
+      >
+        <Electron duration={0.5} to={90} margin="-38%" style={{ left: -1 }} />
+      </div>
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
         {/* Left Column - Introduction */}
         <motion.div

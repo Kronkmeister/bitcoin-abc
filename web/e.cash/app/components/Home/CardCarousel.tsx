@@ -9,6 +9,7 @@ import Image from "next/image";
 import PlusHeader from "../Atoms/PlusHeader";
 import { motion } from "framer-motion";
 import LiveCard from "./LiveCard";
+import { MergeFork } from "../Atoms/SectionDivider";
 
 export default function CardCarousel() {
   type CardProps = {
@@ -54,7 +55,8 @@ export default function CardCarousel() {
   };
   return (
     <ContentContainer className="max-w-[1400px]">
-      <div className="flex w-full flex-col rounded-2xl bg-[#070712] p-8 lg:p-14">
+      <div className="relative flex w-full flex-col rounded-2xl bg-[#070712] p-8 lg:p-14">
+        <MergeFork top={-40} />
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}

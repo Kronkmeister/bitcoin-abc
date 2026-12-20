@@ -8,6 +8,7 @@ import Image from "next/image";
 import PlusHeader from "../Atoms/PlusHeader";
 import { motion } from "framer-motion";
 import Button from "../Atoms/Button";
+import { CornerRail } from "../Atoms/SectionDivider";
 import { cn } from "../../utils/cn";
 
 export default function WhatWeDo() {
@@ -69,6 +70,7 @@ export default function WhatWeDo() {
         viewport={{ once: true, amount: 0.3 }}
         className="relative z-10 flex w-full flex-col gap-10 pt-0 pb-14 lg:flex-row lg:items-start lg:justify-between lg:pt-14 lg:pb-14"
       >
+        <CornerRail />
         <div className="flex w-full max-w-[270px] flex-col items-start gap-6 lg:w-1/2 lg:max-w-[380px]">
           <PlusHeader text="What we do" />
 
