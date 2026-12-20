@@ -95,6 +95,7 @@ function FeatureCard({
 }
 
 export default function PoweringPayments() {
+  const [lit, setLit] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -106,12 +107,23 @@ export default function PoweringPayments() {
   // Electrons wait until the graphic has finished fading in and is in place
   const [revealed, setRevealed] = useState(false);
   const bottomActive = useRef(false);
+  const topActive = useRef(false);
+  // A run that scrolled away still completes, so ignore it then
+  const handleTopComplete = useCallback(() => {
+    if (!topActive.current || bottomActive.current) return;
+    setLit(true);
+  }, []);
+  const handleTopActive = useCallback((active: boolean) => {
+    topActive.current = active;
+  }, []);
   const handleBottomActive = useCallback((active: boolean) => {
     bottomActive.current = active;
-    // Whenever this run starts or stops, the fork electrons start over, so a
-    // stale flag can't suppress them
+    // Whenever this run starts or stops, the fork electrons start over (so a
+    // stale flag can't suppress them), and once it starts the electron has
+    // moved on below the logo, so the logo goes dark
     setForkPlay(false);
     setSidePlay(false);
+    if (active) setLit(false);
   }, []);
 
   // Memoized scroll handler to prevent unnecessary re-renders
@@ -178,12 +190,31 @@ export default function PoweringPayments() {
             className="object-contain"
             sizes="(max-width: 1024px) 100vw, 550px"
           />
+          {/* The lit logo (glow baked in) fades in like a lamp, and out the same way */}
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: lit ? 1 : 0 }}
+            transition={{ duration: lit ? 0.7 : 1.4, ease: "easeInOut" }}
+          >
+            <Image
+              src="/powering-payments-glow.webp"
+              alt=""
+              fill
+              className="object-contain"
+              sizes="(max-width: 1024px) 100vw, 550px"
+            />
+          </motion.div>
+
           {/* Electron running down the rails above and below the hexagon */}
           <Electron
             from={3}
             to={25}
             duration={0.2}
             ready={revealed}
+            onComplete={handleTopComplete}
+            onActiveChange={handleTopActive}
             style={{ left: "50%", marginLeft: -1.5 }}
           />
           <Electron
@@ -237,23 +268,20 @@ export default function PoweringPayments() {
 
       <div className="bg-background relative z-20 m-auto mt-[-50px] h-[20px] w-full max-w-[750px] rounded border border-b-0 border-x-[#211a36] border-t-[#211a36] lg:mt-0">
         {/* The rail forks here: one electron goes each way along the bar */}
-        <Electron
-          play={forkPlay}
-          axis="x"
-          from={50}
-          to={0}
-          duration={0.4}
-          onComplete={() => bottomActive.current && setSidePlay(true)}
-          style={{ top: -2.5, marginLeft: -1.5 }}
-        />
-        <Electron
-          play={forkPlay}
-          axis="x"
-          from={50}
-          to={100}
-          duration={0.4}
-          style={{ top: -2.5, marginLeft: -1.5 }}
-        />
+        {[0, 100].map((to) => (
+          <Electron
+            key={to}
+            play={forkPlay}
+            axis="x"
+            from={50}
+            to={to}
+            duration={0.4}
+            onComplete={() =>
+              to === 0 && bottomActive.current && setSidePlay(true)
+            }
+            style={{ top: -2.5, marginLeft: -1.5 }}
+          />
+        ))}
         {["-left-px", "-right-px"].map((side) => (
           <div key={side} className={`absolute top-0 h-full w-px ${side}`}>
             <Electron play={sidePlay} duration={0.2} style={{ left: -1 }} />
