@@ -6,6 +6,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import ContentContainer from "../Atoms/ContentContainer";
 import Image from "next/image";
+import Electron from "../Atoms/Electron";
 import { cn } from "../../utils/cn";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -36,61 +37,82 @@ const eCashFeatures = [
   },
 ];
 
+type FeatureCardProps = {
+  name: string;
+  index: number;
+  text: string;
+  isHovered: boolean;
+  onHover: (index: number | null) => void;
+};
+
+// Defined at module level so that re-rendering the parent keeps the cards mounted
+function FeatureCard({
+  name,
+  index,
+  text,
+  isHovered,
+  onHover,
+}: FeatureCardProps) {
+  return (
+    <div
+      onMouseEnter={() => onHover(index)}
+      onMouseLeave={() => onHover(null)}
+      className="custom-box relative flex h-[160px] w-full max-w-[270px] cursor-pointer items-center rounded-xl bg-gradient-to-br from-[#0E0E21] to-[#19193B] p-8"
+    >
+      {/* Connection lines */}
+      {isHovered && index === 2 && (
+        <div className="absolute left-[270px] z-0 h-[3px] w-2/3 bg-[#a77ba8]" />
+      )}
+      {isHovered && index === 5 && (
+        <div className="absolute right-[270px] z-0 h-[3px] w-2/3 bg-[#a77ba8]" />
+      )}
+
+      <div className="flex flex-col items-start">
+        <span className="text-secondaryText text-sm">0{index}</span>
+        <h4 className="text-lg leading-snug font-bold">{name}</h4>
+      </div>
+
+      <div className="absolute right-0 bottom-0 h-full w-[60%]">
+        <Image
+          src={`/${name.toLowerCase()}.png`}
+          alt={name}
+          fill
+          className="object-contain object-bottom"
+          sizes="60vw"
+        />
+      </div>
+
+      <motion.div
+        className="absolute inset-0 flex items-center rounded-xl bg-gradient-to-br from-[#130D3F] to-[#7316d1] p-4 text-sm"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: isHovered ? 1 : 0 }}
+        transition={{ duration: 0.3, ease: "easeInOut" }}
+      >
+        {text}
+      </motion.div>
+    </div>
+  );
+}
+
 export default function PoweringPayments() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  type FeatureCardProps = {
-    name: string;
-    index: number;
-    text: string;
-    onHover: (index: number | null) => void;
-  };
-
-  const FeatureCard = ({ name, index, text, onHover }: FeatureCardProps) => {
-    const isHovered = hoveredIndex === index;
-
-    return (
-      <div
-        onMouseEnter={() => onHover(index)}
-        onMouseLeave={() => onHover(null)}
-        className="custom-box relative flex h-[160px] w-full max-w-[270px] cursor-pointer items-center rounded-xl bg-gradient-to-br from-[#0E0E21] to-[#19193B] p-8"
-      >
-        {/* Connection lines */}
-        {isHovered && index === 2 && (
-          <div className="absolute left-[270px] z-0 h-[3px] w-2/3 bg-[#a77ba8]" />
-        )}
-        {isHovered && index === 5 && (
-          <div className="absolute right-[270px] z-0 h-[3px] w-2/3 bg-[#a77ba8]" />
-        )}
-
-        <div className="flex flex-col items-start">
-          <span className="text-secondaryText text-sm">0{index}</span>
-          <h4 className="text-lg leading-snug font-bold">{name}</h4>
-        </div>
-
-        <div className="absolute right-0 bottom-0 h-full w-[60%]">
-          <Image
-            src={`/${name.toLowerCase()}.png`}
-            alt={name}
-            fill
-            className="object-contain object-bottom"
-            sizes="60vw"
-          />
-        </div>
-
-        <motion.div
-          className="absolute inset-0 flex items-center rounded-xl bg-gradient-to-br from-[#130D3F] to-[#7316d1] p-4 text-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isHovered ? 1 : 0 }}
-          transition={{ duration: 0.3, ease: "easeInOut" }}
-        >
-          {text}
-        </motion.div>
-      </div>
-    );
-  };
+  // The fork electrons only run right after the bottom vertical run finishes,
+  // and stop as soon as that run is no longer active (scrolled away)
+  const [forkPlay, setForkPlay] = useState(false);
+  // Then they turn down the bar's sides
+  const [sidePlay, setSidePlay] = useState(false);
+  // Electrons wait until the graphic has finished fading in and is in place
+  const [revealed, setRevealed] = useState(false);
+  const bottomActive = useRef(false);
+  const handleBottomActive = useCallback((active: boolean) => {
+    bottomActive.current = active;
+    // Whenever this run starts or stops, the fork electrons start over, so a
+    // stale flag can't suppress them
+    setForkPlay(false);
+    setSidePlay(false);
+  }, []);
 
   // Memoized scroll handler to prevent unnecessary re-renders
   const handleScroll = useCallback(() => {
@@ -132,6 +154,7 @@ export default function PoweringPayments() {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeInOut" }}
         viewport={{ once: true, amount: 0.75 }}
+        onAnimationComplete={() => setRevealed(true)}
         className="flex flex-col items-center justify-center lg:flex-row"
       >
         <div className="hidden grow basis-0 flex-col items-end justify-center gap-2 self-stretch lg:flex [&>*:nth-child(2)]:self-start">
@@ -141,6 +164,7 @@ export default function PoweringPayments() {
               index={index + 1}
               name={feature.name}
               text={feature.text}
+              isHovered={hoveredIndex === index + 1}
               onHover={setHoveredIndex}
             />
           ))}
@@ -153,6 +177,23 @@ export default function PoweringPayments() {
             fill
             className="object-contain"
             sizes="(max-width: 1024px) 100vw, 550px"
+          />
+          {/* Electron running down the rails above and below the hexagon */}
+          <Electron
+            from={3}
+            to={25}
+            duration={0.2}
+            ready={revealed}
+            style={{ left: "50%", marginLeft: -1.5 }}
+          />
+          <Electron
+            from={74}
+            to={100}
+            duration={0.2}
+            ready={revealed}
+            onComplete={() => bottomActive.current && setForkPlay(true)}
+            onActiveChange={handleBottomActive}
+            style={{ left: "50%", marginLeft: -1.5 }}
           />
 
           {/* Overlay image with smooth transitions */}
@@ -187,13 +228,38 @@ export default function PoweringPayments() {
               index={index + 4}
               name={feature.name}
               text={feature.text}
+              isHovered={hoveredIndex === index + 4}
               onHover={setHoveredIndex}
             />
           ))}
         </div>
       </motion.div>
 
-      <div className="bg-background relative z-20 m-auto mt-[-50px] h-[20px] w-full max-w-[750px] rounded border border-b-0 border-x-[#211a36] border-t-[#211a36] lg:mt-0" />
+      <div className="bg-background relative z-20 m-auto mt-[-50px] h-[20px] w-full max-w-[750px] rounded border border-b-0 border-x-[#211a36] border-t-[#211a36] lg:mt-0">
+        {/* The rail forks here: one electron goes each way along the bar */}
+        <Electron
+          play={forkPlay}
+          axis="x"
+          from={50}
+          to={0}
+          duration={0.4}
+          onComplete={() => bottomActive.current && setSidePlay(true)}
+          style={{ top: -2.5, marginLeft: -1.5 }}
+        />
+        <Electron
+          play={forkPlay}
+          axis="x"
+          from={50}
+          to={100}
+          duration={0.4}
+          style={{ top: -2.5, marginLeft: -1.5 }}
+        />
+        {["-left-px", "-right-px"].map((side) => (
+          <div key={side} className={`absolute top-0 h-full w-px ${side}`}>
+            <Electron play={sidePlay} duration={0.2} style={{ left: -1 }} />
+          </div>
+        ))}
+      </div>
 
       <div className="bg-background relative z-20 flex w-full items-center justify-between gap-4 px-2 lg:hidden">
         {eCashFeatures.map((feature, index) => (

@@ -10,6 +10,7 @@ import Link from "next/link";
 import GridPattern from "../Atoms/GridPattern";
 import Spline from "@splinetool/react-spline";
 import Button from "../Atoms/Button";
+import Electron from "../Atoms/Electron";
 import { motion } from "motion/react";
 
 // Hook to detect if screen width is 1024px or larger (desktop breakpoint)
@@ -64,6 +65,7 @@ export default function Hero() {
   };
 
   const [loading, setLoading] = useState(true);
+  const [frameIn, setFrameIn] = useState(false);
   const isLargeScreen = useLargeScreen();
 
   return (
@@ -133,9 +135,24 @@ export default function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
+            onAnimationComplete={() => setFrameIn(true)}
             className="relative z-20 mt-8 hidden w-full flex-col items-end lg:my-20 lg:flex lg:w-[45%]"
           >
             <div className="absolute top-[-2px] right-0 h-[2px] w-full bg-black" />
+            {/* Electron circling the outline of the whole hero frame, which
+                spans the content width (this box is 45% of it) */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute top-0 right-0 h-full w-[222.2%]"
+            >
+              <Electron
+                path="inset(0)"
+                to={85}
+                duration={0.9}
+                ready={frameIn}
+                style={{ top: 0, left: 0 }}
+              />
+            </div>
 
             <HeroBox
               title="NAKAMOTO"

@@ -16,6 +16,7 @@ import FeaturedArticles from "./components/Home/FeaturedArticles";
 import GettingStarted from "./components/Home/GettingStarted";
 import FAQ from "./components/Home/FAQ";
 import TeamList from "./components/Home/TeamList";
+import SectionDivider from "./components/Atoms/SectionDivider";
 import { faqs } from "./data/faqs";
 
 export default function Home() {
@@ -37,17 +38,28 @@ export default function Home() {
       <Hero />
       <TrustedBy />
       <WhatWeDo />
+      <SectionDivider
+        offset={11}
+        length={80}
+        // Centre of the gap between the two "What we do" cards: the cards fill
+        // the right half of the 1200px container (px-4 padding)
+        left="calc(16px + (100% - 32px) * 0.75)"
+      />
       <DigitalPaymentLandscape />
       <PoweringPayments />
       <BentoGrid />
+      <SectionDivider fork offset={-90} />
       <AvalancheEnhanced />
       <div className="bg-[linear-gradient(-135deg,_#1F1428,_#090916,_#0F1528,_#090916)] pb-30">
         <Developers />
         <CardCarousel />
+        <SectionDivider offset={60} length={70} margin="-13%" />
         <Quotes />
         <TeamList />
       </div>
+      <SectionDivider offset={-50} length={60} margin="-8%" />
       <GettingStarted />
+      <SectionDivider offset={100} length={164} margin="-35%" />
       <FeaturedArticles />
       <FAQ />
       <script
